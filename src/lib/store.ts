@@ -109,6 +109,7 @@ interface AppState {
   deleteTask: (id: string) => void;
   rescheduleTask: (id: string, newTime: string) => void;
   addMoodEntry: (entry: Omit<MoodEntry, "id" | "timestamp">) => void;
+  addGrowthGoal: (goal: Omit<GrowthGoal, "id" | "progress" | "completedHours">) => void;
   updateGrowthGoal: (id: string, hours: number) => void;
   updateProfile: (updates: Partial<UserProfile>) => void;
   updateSettings: (updates: Partial<AppSettings>) => void;
@@ -390,6 +391,14 @@ export const useAppStore = create<AppState>()(
           currentEnergy: entry.energy,
         })),
 
+      addGrowthGoal: (goal) =>
+        set((state) => ({
+          growthGoals: [
+            ...state.growthGoals,
+            { ...goal, id: generateId(), progress: 0, completedHours: 0 },
+          ],
+        })),
+
       updateGrowthGoal: (id, hours) =>
         set((state) => ({
           growthGoals: state.growthGoals.map((g) =>
@@ -421,7 +430,17 @@ export const useAppStore = create<AppState>()(
         const isStressed = currentMood === "stressed" || currentMood === "low";
         const isTired = currentMood === "tired";
 
-        if (!isLowEnergy && !isStressed && !isTired) return;
+        if (!isLowEnergy && !isStressed && !isTired) {
+          // General Optimization for normal state: Sort tasks by priority and completion
+          const priorityScore = { critical: 4, high: 3, medium: 2, low: 1 };
+          const updatedTasks = [...tasks].sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            if (a.priority !== b.priority) return priorityScore[b.priority] - priorityScore[a.priority];
+            return 0;
+          });
+          set({ tasks: updatedTasks });
+          return;
+        }
 
         const updatedTasks = tasks.map((task) => {
           if (task.completed) return task;

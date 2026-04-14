@@ -33,7 +33,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background">
       <Sidebar />
       <main className="md:ml-64 min-h-screen">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pt-16 pb-28 md:pt-6 md:pb-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pt-16 pb-36 md:pt-6 md:pb-6">
           {children}
         </div>
       </main>

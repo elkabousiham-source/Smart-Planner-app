@@ -1,6 +1,7 @@
 "use client";
 
 import AppShell from "@/components/AppShell";
+import ProjectFormModal, { emptyProjectForm } from "@/components/ProjectFormModal";
 import { useAppStore, suggestLearningActivity } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
@@ -28,8 +29,9 @@ const categoryColors: Record<string, { bg: string; text: string; border: string 
 const defaultColors = { bg: "bg-muted/10", text: "text-muted", border: "border-muted/20" };
 
 export default function GrowthPage() {
-  const { growthGoals, updateGrowthGoal, currentEnergy, profile } = useAppStore();
+  const { growthGoals, updateGrowthGoal, addGrowthGoal, currentEnergy, profile } = useAppStore();
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
+  const [showProjectModal, setShowProjectModal] = useState(false);
   const [logHours, setLogHours] = useState(0.5);
 
   const suggestion = suggestLearningActivity(profile.interests, currentEnergy);
@@ -100,7 +102,15 @@ export default function GrowthPage() {
 
         {/* Growth Goals */}
         <div className="space-y-4">
-          <h2 className="font-semibold text-lg">Your Growth Goals</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-lg">Your Growth Goals</h2>
+            <button
+              onClick={() => setShowProjectModal(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors shadow-md shadow-primary/20"
+            >
+              <Plus size={16} /> Add Goal
+            </button>
+          </div>
           {growthGoals.map((goal) => {
             const colors = categoryColors[goal.category] || defaultColors;
             const isSelected = selectedGoal === goal.id;
@@ -252,6 +262,16 @@ export default function GrowthPage() {
             })}
           </div>
         </div>
+
+        {showProjectModal && (
+          <ProjectFormModal
+            onSave={(data) => {
+              addGrowthGoal(data);
+              setShowProjectModal(false);
+            }}
+            onClose={() => setShowProjectModal(false)}
+          />
+        )}
       </div>
     </AppShell>
   );

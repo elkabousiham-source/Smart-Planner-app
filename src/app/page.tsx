@@ -2,6 +2,8 @@
 
 import AppShell from "@/components/AppShell";
 import FocusTimer from "@/components/FocusTimer";
+import TaskFormModal, { emptyTaskForm } from "@/components/TaskFormModal";
+import ProjectFormModal from "@/components/ProjectFormModal";
 import { useAppStore, getAIRecommendation, getFlowModeDescription } from "@/lib/store";
 import type { FlowMode, TaskCategory } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -103,9 +105,11 @@ const goalStyles = [
 ];
 
 export default function Dashboard() {
-  const { tasks, currentMood, currentEnergy, flowMode, setFlowMode, toggleTask, profile, autoReschedule, weeklyStats, getBurnoutRisk, growthGoals } =
+  const { tasks, currentMood, currentEnergy, flowMode, setFlowMode, toggleTask, profile, autoReschedule, weeklyStats, getBurnoutRisk, growthGoals, addTask, addGrowthGoal } =
     useAppStore();
   const [showTimer, setShowTimer] = useState(false);
+  const [showTaskModal, setShowTaskModal] = useState(false);
+  const [showProjectModal, setShowProjectModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState(defaultNotifications);
   const burnout = getBurnoutRisk();
@@ -200,7 +204,7 @@ export default function Dashboard() {
             </div>
 
             <button
-              onClick={() => setShowTimer(true)}
+              onClick={() => setShowTaskModal(true)}
               className="w-11 h-11 rounded-2xl gradient-primary text-white flex items-center justify-center hover:shadow-lg hover:shadow-primary/30 transition-all"
             >
               <Plus size={20} />
@@ -259,9 +263,9 @@ export default function Dashboard() {
               <h2 className="text-lg font-black">Projects</h2>
               <p className="text-xs text-muted">Currently you have {growthGoals.length} projects</p>
             </div>
-            <Link href="/growth" className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all">
+            <button onClick={() => setShowProjectModal(true)} className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all">
               + Add
-            </Link>
+            </button>
           </div>
 
           <div className="space-y-3">
@@ -413,6 +417,26 @@ export default function Dashboard() {
       )}
 
       {showTimer && <FocusTimer onClose={() => setShowTimer(false)} />}
+      {showTaskModal && (
+        <TaskFormModal
+          mode="add"
+          initial={emptyTaskForm}
+          onSave={(data) => {
+            addTask(data);
+            setShowTaskModal(false);
+          }}
+          onClose={() => setShowTaskModal(false)}
+        />
+      )}
+      {showProjectModal && (
+        <ProjectFormModal
+          onSave={(data) => {
+            addGrowthGoal(data);
+            setShowProjectModal(false);
+          }}
+          onClose={() => setShowProjectModal(false)}
+        />
+      )}
     </AppShell>
   );
 }
